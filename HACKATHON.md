@@ -1,22 +1,5 @@
 # ZaraHack 2026- Project Submission (HACKATHON.md)
 
-> **This is the TEMPLATE.** Copy it into the root of your team's repo as `HACKATHON.md`,
-> fill it in, and commit it before the **code freeze on Sunday at 15:00**.
-
-Welcome, and nice work getting this far!
-
-This file is your project's "story card."
-
-**Two different readers will look at this file:**
-1. The **human jury**, who score your project.
-2. An **automated AI reviewer**, who reads this file *and* opens your actual code to check that what you wrote matches what you built.
-
-Tips before you start:
-- This should take about **5–10 minutes** to fill in. Don't overthink it.
-- Replace every `> _Your answer..._` block and every `<!-- ... -->` comment with your real answer.
-- Write like you're explaining your project to a friend. Short and clear wins.
-- The little **"(helps your score on: ...)"** notes tell you which jury rubric category each question feeds, so you know why it matters.
-
 ---
 
 ## 1. Team
@@ -32,8 +15,6 @@ Tips before you start:
   - Ivailo made sure that we are not inventing the warm water
   - Daniel created the design rules, the logo and the presentation
 
-> _Fill in the fields above. If a link isn't ready yet, write "coming soon" but try to have them all by code freeze._
-
 ---
 
 ## 2. What Problem Are You Solving?
@@ -41,9 +22,7 @@ Tips before you start:
 *What's the problem, and who actually has it?*
 **(helps your score on: Idea & Data Integrity)**
 
-> _Your answer — 2–4 sentences. Tell us the problem AND who feels it (students? drivers? your town? business). Real people make it real._
-
-<!-- Example: "Bus riders in our city never know which lines are reliably late. Daily commuters waste time guessing. Our project surfaces the worst-delayed routes from open transit data." -->
+Students — especially at university — are burning out, losing focus, and struggling emotionally, but nobody catches it until it's too late. The warning signs are already sitting on their devices: sleep data, screen time, study habits, exam pressure. The problem isn't a lack of data — it's that no one is reading it through the right lens, and students themselves rarely connect their daily habits to their academic and mental health trajectory until the damage is done.
 
 ---
 
@@ -52,7 +31,7 @@ Tips before you start:
 *Explain it to a normal person (grandpa style) — no tech words allowed.*
 **(helps your score on: Presentation)**
 
-> _Your answer — 2–4 sentences. Imagine telling a grandparent. What does someone DO with your project, and what do they get out of it?_
+Every evening, you get a gentle nudge to answer three quick questions — how long you used AI tools today, how you're feeling, and whether you went to class. Your phone quietly does the rest: it reads how well you slept, how much time you spent on your phone, and how close your exams are. Thirty seconds later, you get a score out of 10 for your day, a plain-English summary of how you're doing, and one specific thing to change — like "you've slept under seven hours four nights in a row, try going to bed earlier tonight before the pressure builds." Think of it as a friend who actually pays attention to your habits and tells you, honestly, when you're heading for trouble — before you're already in it.  
 
 ---
 
@@ -137,7 +116,7 @@ Dataset 4 — Mental Health Prediction
 *Imagine 10,000 people show up tomorrow — what happens?*
 **(helps your score on: Adaptive Sustainability)**
 
-> _Your answer — 2–4 sentences. What would hold up? What would break first, and what's your idea to fix it? It's fine to say "we'd need to do X next."_
+The ML inference layer would hold up fine — each prediction takes under 2ms and the models are stateless, so we can spin up replicas behind a load balancer trivially. What would break first is the 9 PM scheduler: right now a single APScheduler process tries to build packets and call GPT-5 mini for every user simultaneously — 10,000 concurrent LLM calls would hit OpenAI's rate limits instantly and bring the server to its knees. The fix is straightforward: replace the single-process scheduler with a distributed task queue (Celery + Redis), stagger the nightly jobs across a 2-hour window, and add a result cache so repeat LLM calls for similar profiles are served from storage rather than regenerated. The database and the Next.js frontend on Vercel would scale without changes.
 
 ---
 
@@ -146,7 +125,8 @@ Dataset 4 — Mental Health Prediction
 *Every project hits walls — tell us about yours and how you climbed over.*
 **(helps your score on: Tech Execution)**
 
-> _Your answer — 2–4 sentences. Pick the 1–2 biggest struggles and how you dealt with them. "We got stuck, then tried ___" is a great story._
+ - Each of our four datasets captured a different slice of student wellbeing — lifestyle stress, AI usage burnout, mental health conditions, academic performance — but none of them shared the same features or the same student population. Getting them to work as a unified system meant carefully engineering what each model would receive at inference time, since features available in training (previous exam scores, parental involvement, prompt engineering skill) simply don't exist in a real-time app. We had to strip each model down to only the signals a phone can provide automatically or a student can answer in 30 seconds, retrain, and accept the accuracy trade-off.
+ - The second wall appeared after the models were working: a raw prediction isn't useful on its own. "73% stressed" means nothing without context — why is it high, what should change, is it trending worse? We solved this by layering a LangGraph multi-agent system on top of the models. Instead of one LLM call with a bloated prompt, three specialist agents (Wellbeing, Exam Coach, AI Habits) each call the relevant ML models as tools and pool their findings. The result is a daily summary that sounds like advice, not a dashboard readout — and a chat interface where students can ask follow-up questions grounded in their actual data.
 
 ---
 
@@ -156,7 +136,7 @@ Dataset 4 — Mental Health Prediction
 **(helps your score on: Idea & Data Integrity)**
 
 Even though the topic is popular and there are many applications trying to solve a similar problem, there isn't a single application which combines standard multi-agent workflow which uses separately trained ML models to generate an accurate response for the user.
-Examples for similar applications are: 
+Examples for similar applications are "Opal" and "Wysa"
 
 ---
 
@@ -176,15 +156,6 @@ Examples for similar applications are:
 *The most underrated section. Tell us what's NOT done.*
 **(helps your score on: Tech Execution)**
 
-> _Your answer — bullet points are great. What's unfinished? Any known bugs? Anything that *looks* finished in the demo but is actually faked, hardcoded, or held together with tape?_
-
-<!--
-- Known gaps:
-- Not finished yet & Looks done but isn't:
-- :
--->
-
+The production vision is a native iOS and Android app with real HealthKit and Health Connect integration — what you're seeing is a Next.js web demo where health data is simulated via a mock import button. The ML pipeline and AI agent are fully functional and running against real trained models; everything else in the frontend — the streak system, onboarding flow, push notifications, and history charts — is either hardcoded, stubbed, or intentionally scoped out of the demo to keep the core story clean. We made a deliberate call early on: ship the thing that proves the idea works (the pipeline from daily inputs to intelligent output) rather than ship a polished but shallow product with no real intelligence behind it.
 
 ---
-
-**Before you commit:** Did you replace every `> _Your answer..._` block? Are all your links real? Did you double-check no secrets snuck in? Great — commit this file and good luck!
